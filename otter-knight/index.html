@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otter Knight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=0.61">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="480" height="270"></canvas>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+    <!-- Panel del personaje (arriba-izquierda) -->
+    <div class="hud-tl">
+      <div class="char-panel">
+        <div class="char-face"><canvas id="hud-face" width="18" height="18"></canvas></div>
+        <div class="char-info">
+          <div class="char-name" id="hud-name">Nutria</div>
+          <div class="sbar hp"><label>HP</label><div class="track"><div class="fill" id="hud-hp"></div><span id="hud-hp-t"></span></div></div>
+          <div class="sbar mp"><label>MP</label><div class="track"><div class="fill" id="hud-mp"></div><span id="hud-mp-t"></span></div></div>
+          <div class="char-lvl"><b id="hud-lvl">LV. 1</b><div class="xp"><div class="fill" id="hud-exp"></div></div></div>
+        </div>
+      </div>
+      <div class="buffs" id="hud-buffs"></div>
+    </div>
+
+    <!-- Piso y jefe (arriba-centro) -->
+    <div class="hud-top">
+      <div class="floor-tag" id="hud-floor">1-1</div>
+      <div class="bossbar hidden" id="hud-boss">
+        <div class="boss-name" id="hud-boss-name"></div>
+        <div class="bar"><div class="fill" id="hud-boss-hp"></div></div>
+      </div>
+    </div>
+
+    <!-- Oro, minimapa, gemas y misión (arriba-derecha) -->
+    <div class="hud-tr">
+      <div class="gold-pill"><img class="ico" id="ico-coin" alt=""><b id="hud-gold">0</b></div>
+      <div class="minimap" id="hud-map"><canvas id="hud-minimap" width="120" height="120"></canvas></div>
+      <div class="gem-pill"><img class="ico" id="ico-gem" alt=""><b id="hud-gems">0</b><span class="hud-time" id="hud-time">00:00</span></div>
+      <div class="quest"><span class="quest-ico">!</span><div><b>Misión:</b> <span id="hud-quest"></span></div></div>
+    </div>
+
+    <!-- Barra de habilidades (abajo-centro) -->
+    <div class="hud-bottom">
+      <div class="wname-tip" id="hud-wname"></div>
+      <div class="skillbar" id="hud-skills"></div>
+    </div>
+
+    <div class="hud-bl" id="hud-hint">
+      <b>WASD</b> mover · <b>Ratón</b> apuntar · <b>Clic</b> atacar · <b>Shift</b> escudo · <b>Espacio</b> esquivar · <b>Q</b>/<b>E</b> habilidades ·
+      <b>R</b> definitiva · <b>1-5</b> poderes elementales · <b>Rueda/X</b> arma · <b>C</b> poción · <b>F</b> interactuar · <b>Esc</b> pausa
+    </div>
+  </div>
+
+  <!-- ===================== PANTALLAS ===================== -->
+  <div id="screens">
+
+    <!-- Título -->
+    <section id="scr-title" class="screen">
+      <img class="title-art" src="assets/nutria_titulo.png" alt="">
+      <div class="logo">
+        <div class="logo-small">✦ La leyenda del río ✦</div>
+        <div class="logo-main"><span>OTTER</span><span>KNIGHT</span></div>
+        <div class="logo-sub">Prequel</div>
+      </div>
+      <div class="press">HAZ CLIC PARA COMENZAR</div>
+      <div class="ver">v0.2 MVP · Edición PC</div>
+    </section>
+
+    <!-- Menú principal -->
+    <section id="scr-menu" class="screen">
+      <div class="menu-col">
+        <div class="logo mini">
+          <div class="logo-main"><span>OTTER</span><span>KNIGHT</span></div>
+          <div class="logo-sub">Prequel</div>
+        </div>
+        <button class="btn big primary" data-go="play">▶ Jugar</button>
+        <button class="btn" data-go="classes">⚔ Clases</button>
+        <button class="btn" data-go="customize">✂ Personalizar</button>
+        <button class="btn" data-go="inventory">🎒 Inventario</button>
+        <button class="btn" data-go="skills">✦ Habilidades</button>
+        <button class="btn" data-go="options">⚙ Opciones</button>
+        <button class="btn ghost" data-go="quit">Salir</button>
+      </div>
+      <div class="menu-topbar">
+        <span class="chip"><img class="ico" data-ico="coin" alt=""><b id="menu-gold">0</b></span>
+        <span class="chip"><img class="ico" data-ico="gem" alt=""><b id="menu-gems">0</b></span>
+      </div>
+      <div class="hero-tag" id="menu-hero"></div>
+    </section>
+
+    <!-- Personalizar -->
+    <section id="scr-customize" class="screen dim">
+      <div class="panel wide">
+        <header><h2>Personalizar nutria</h2><button class="x" data-back>✕</button></header>
+        <div class="cust">
+          <div class="preview-box">
+            <div class="preview-stage"><canvas id="cust-preview" width="84" height="66"></canvas></div>
+            <div class="anim-btns" id="cust-anims"></div>
+            <div class="skin-name" id="cust-skin-name"></div>
+          </div>
+          <div class="cust-right">
+            <div class="tabs">
+              <button class="tab on" data-tab="skins">Trajes (10)</button>
+              <button class="tab" data-tab="colors">Colores</button>
+            </div>
+            <div class="tabpage" id="tab-skins"><div class="skin-grid" id="cust-skins"></div></div>
+            <div class="tabpage hidden" id="tab-colors">
+              <h3>Pelaje</h3>
+              <div class="swatches" id="cust-fur"></div>
+              <label class="picker">Color libre <input type="color" id="cust-fur-input"></label>
+              <h3>Gafas</h3>
+              <div class="swatches" id="cust-glasses"></div>
+              <label class="picker">Color libre <input type="color" id="cust-glasses-input"></label>
+              <button class="btn small" id="cust-reset">Restablecer colores</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clases -->
+    <section id="scr-classes" class="screen dim">
+      <div class="panel wide">
+        <header><h2>Elegir clase</h2><button class="x" data-back>✕</button></header>
+        <p class="note">Todas las clases básicas están desbloqueadas.</p>
+        <div class="class-grid" id="class-grid"></div>
+      </div>
+    </section>
+
+    <!-- Inventario -->
+    <section id="scr-inventory" class="screen dim">
+      <div class="panel wide">
+        <header><h2>Inventario</h2><button class="x" data-back>✕</button></header>
+        <div class="inv">
+          <div class="inv-equip">
+            <h3>Equipado</h3>
+            <div class="equip-slots" id="inv-equip"></div>
+            <div class="inv-stats" id="inv-stats"></div>
+          </div>
+          <div class="inv-stash">
+            <h3>Alijo <span class="muted">(clic para equipar)</span></h3>
+            <div class="stash-grid" id="inv-grid"></div>
+          </div>
+          <div class="inv-detail" id="inv-detail"><p class="muted">Pasa el ratón sobre un objeto.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Habilidades -->
+    <section id="scr-skills" class="screen dim">
+      <div class="panel wide">
+        <header><h2>Árbol de habilidades</h2><button class="x" data-back>✕</button></header>
+        <div class="skill-head" id="skill-head"></div>
+        <div class="tree" id="skill-tree"></div>
+        <div class="skill-detail" id="skill-detail"></div>
+      </div>
+    </section>
+
+    <!-- Opciones -->
+    <section id="scr-options" class="screen dim">
+      <div class="panel">
+        <header><h2>Opciones</h2><button class="x" data-back>✕</button></header>
+        <div class="opts">
+          <label>Volumen <input type="range" min="0" max="1" step="0.05" id="opt-vol"></label>
+          <label class="check"><input type="checkbox" id="opt-shake"> Vibración de pantalla</label>
+          <label class="check"><input type="checkbox" id="opt-fps"> Mostrar FPS</label>
+          <button class="btn small" id="opt-full">Pantalla completa</button>
+          <h3>Controles</h3>
+          <table class="keys">
+            <tr><td>W A S D</td><td>Moverse (la nutria mira hacia donde camina)</td></tr>
+            <tr><td>Ratón</td><td>Apuntar</td></tr>
+            <tr><td>Clic izquierdo</td><td>Atacar (mantener = continuo)</td></tr>
+            <tr><td>Espacio</td><td>Esquivar (invulnerable)</td></tr>
+            <tr><td>Shift (mantener)</td><td>Escudo: bloquea de frente; si se agota o recibe muchos golpes, se rompe y necesita enfriarse. Púlsalo justo a tiempo para devolver balas</td></tr>
+            <tr><td>Q / Clic derecho</td><td>Habilidad de clase 1</td></tr>
+            <tr><td>E</td><td>Habilidad de clase 2</td></tr>
+            <tr><td>R</td><td>Definitiva: Furia Nutria</td></tr>
+            <tr><td>1 2 3 4 5</td><td>Poderes elementales (gastan maná). Agua &gt; Fuego &gt; Planta &gt; Agua</td></tr>
+            <tr><td>Rueda / X</td><td>Cambiar de arma</td></tr>
+            <tr><td>C</td><td>Beber poción</td></tr>
+            <tr><td>F</td><td>Abrir cofres · recoger armas · portal</td></tr>
+            <tr><td>Tab</td><td>Mapa grande</td></tr>
+            <tr><td>Esc</td><td>Pausa</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pausa -->
+    <section id="scr-pause" class="screen dim">
+      <div class="panel small-panel">
+        <header><h2>Pausa</h2></header>
+        <div class="stack">
+          <button class="btn primary" data-act="resume">Continuar</button>
+          <button class="btn" data-act="pause-options">Opciones</button>
+          <button class="btn ghost" data-act="abandon">Abandonar partida</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bendiciones -->
+    <section id="scr-bless" class="screen dim">
+      <div class="bless-wrap">
+        <h2 class="bless-title">Elige una bendición</h2>
+        <p class="bless-sub" id="bless-sub"></p>
+        <div class="bless-cards" id="bless-cards"></div>
+      </div>
+    </section>
+
+    <!-- Fin -->
+    <section id="scr-end" class="screen dim">
+      <div class="panel small-panel">
+        <header><h2 id="end-title">Has caído</h2></header>
+        <div class="end-stats" id="end-stats"></div>
+        <div class="stack">
+          <button class="btn primary" data-act="retry">Jugar de nuevo</button>
+          <button class="btn" data-act="to-menu">Volver al campamento</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="fps" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+</div>
+
+<script src="js/core/util.js?v=0.61"></script>
+<script src="js/core/input.js?v=0.61"></script>
+<script src="js/core/audio.js?v=0.61"></script>
+<script src="js/core/loop.js?v=0.61"></script>
+<script src="js/gfx/pixelfont.js?v=0.61"></script>
+<script src="js/data/otter_frames.js?v=0.61"></script>
+<script src="js/gfx/sprites.js?v=0.61"></script>
+<script src="js/gfx/terrain.js?v=0.61"></script>
+<script src="js/data/skins.js?v=0.61"></script>
+<script src="js/data/items.js?v=0.61"></script>
+<script src="js/data/classes.js?v=0.61"></script>
+<script src="js/data/zones.js?v=0.61"></script>
+<script src="js/data/blessings.js?v=0.61"></script>
+<script src="js/data/elements.js?v=0.61"></script>
+<script src="js/world/dungeon.js?v=0.61"></script>
+<script src="js/systems/physics.js?v=0.61"></script>
+<script src="js/systems/combat.js?v=0.61"></script>
+<script src="js/systems/projectiles.js?v=0.61"></script>
+<script src="js/systems/fx.js?v=0.61"></script>
+<script src="js/entities/player.js?v=0.61"></script>
+<script src="js/entities/powers.js?v=0.61"></script>
+<script src="js/entities/enemies.js?v=0.61"></script>
+<script src="js/entities/loot.js?v=0.61"></script>
+<script src="js/game.js?v=0.61"></script>
+<script src="js/ui/hud.js?v=0.61"></script>
+<script src="js/ui/menuscene.js?v=0.61"></script>
+<script src="js/ui/menus.js?v=0.61"></script>
+<script src="js/main.js?v=0.61"></script>
+</body>
+</html>

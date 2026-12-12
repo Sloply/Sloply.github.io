@@ -1,0 +1,161 @@
+/* ============================================================================
+   PREMIUM LANDING KIT · motion.css
+   Librería de animaciones reutilizable de Otter Systems PR.
+   --------------------------------------------------------------------------
+   Los 16 "movimientos" traducidos a utilidades performantes y accesibles.
+   Se activan con atributos data-* en el HTML y motion.js (IntersectionObserver).
+
+   REGLAS DE MARCA (NO romper):
+   - Sin gradientes, sin sombras blandas, sin glows. Lo premium es el MOVIMIENTO.
+   - Solo colores sólidos y SOMBRAS DURAS con offset (estilo Otter).
+   - Mobile-first y carga rápida: solo animamos transform y opacity (GPU).
+   - Accesibilidad: todo se desactiva con prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  /* Curvas de animación reutilizables */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);        /* salida suave premium */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);  /* rebote tipo "spring" */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 0.5s;
+  --dur: 0.9s;
+  --dur-slow: 1.3s;
+}
+
+/* ===== 0. Estado base de los elementos "reveal" =======================
+   Ocultos hasta que motion.js les añade .is-visible al entrar en pantalla. */
+[data-anim] {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+[data-anim].is-visible {
+  opacity: 1;
+}
+
+/* ---- 1. REVEAL: fade + rise (el más usado) ------------------------------ */
+[data-anim="rise"]      { transform: translateY(40px); }
+[data-anim="rise"].is-visible { transform: translateY(0); transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+
+/* ---- 2. FADE simple (crossfade) ---------------------------------------- */
+[data-anim="fade"].is-visible { transition: opacity var(--dur-slow) var(--ease-out); }
+
+/* ---- 3. SPRING: entra con escala y rebote ------------------------------ */
+[data-anim="spring"]    { transform: scale(0.8); }
+[data-anim="spring"].is-visible { transform: scale(1); transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-spring); }
+
+/* ---- 4. BLUR-IN: desenfoque que se resuelve ---------------------------- */
+[data-anim="blur"]      { filter: blur(14px); transform: translateY(20px); }
+[data-anim="blur"].is-visible { filter: blur(0); transform: translateY(0); transition: opacity var(--dur) var(--ease-out), filter var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+
+/* ---- 5. SLIDE lateral (izq/der) ---------------------------------------- */
+[data-anim="left"]      { transform: translateX(-50px); }
+[data-anim="left"].is-visible  { transform: translateX(0); transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+[data-anim="right"]     { transform: translateX(50px); }
+[data-anim="right"].is-visible { transform: translateX(0); transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+
+/* ---- 6. ZOOM-OUT: entra ligeramente más grande ------------------------- */
+[data-anim="zoom"]      { transform: scale(1.12); }
+[data-anim="zoom"].is-visible  { transform: scale(1); transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+
+/* ===== 7. MASK REVEAL: texto/elemento que se descubre por clip-path =====
+   Útil para titulares. Cada línea entra "barrida" desde abajo. */
+.mask-reveal { overflow: hidden; }
+.mask-reveal > [data-anim="mask"] {
+  display: inline-block;
+  transform: translateY(110%);
+  opacity: 1; /* el contenedor hace el recorte, el hijo solo sube */
+}
+.mask-reveal > [data-anim="mask"].is-visible {
+  transform: translateY(0);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+/* ===== 8. STAGGER: hijos que entran en cascada =========================
+   El contenedor lleva data-stagger; motion.js reparte el delay a los hijos. */
+/* (el delay lo inyecta motion.js por variable --i; aquí solo lo consumimos) */
+[data-anim][style*="--i"] { transition-delay: calc(var(--i) * 120ms); }
+
+/* ===== 9. VARIABLE FONT: el peso del titular "respira" al revelarse =====
+   Requiere una fuente variable (Space Grotesk variable). */
+[data-anim="weight"]    { font-variation-settings: "wght" 300; transform: translateY(20px); }
+[data-anim="weight"].is-visible { font-variation-settings: "wght" 700; transform: translateY(0); transition: opacity var(--dur) var(--ease-out), font-variation-settings var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+
+/* ===== 10. STROKE DRAW: un trazo SVG que se dibuja ===================== */
+.stroke-draw path, .stroke-draw line, .stroke-draw circle, .stroke-draw rect {
+  stroke-dasharray: var(--len, 1000);
+  stroke-dashoffset: var(--len, 1000);
+}
+.stroke-draw.is-visible path,
+.stroke-draw.is-visible line,
+.stroke-draw.is-visible circle,
+.stroke-draw.is-visible rect {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.4s var(--ease-in-out);
+}
+
+/* ===== 11. COUNT-UP: números que cuentan (motion.js hace el conteo) ===== */
+[data-count] { font-variant-numeric: tabular-nums; }
+
+/* ===== 12. MARQUEE: cinta infinita (logos, stack tecnológico) ========== */
+.marquee { overflow: hidden; width: 100%; }
+.marquee__track {
+  display: flex;
+  gap: 3rem;
+  width: max-content;
+  animation: marquee var(--marquee-speed, 28s) linear infinite;
+}
+.marquee:hover .marquee__track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ===== 13. PARALLAX: capa que se mueve a otra velocidad al hacer scroll =
+   motion.js actualiza --py; aquí solo lo aplicamos. */
+[data-parallax] { transform: translateY(var(--py, 0)); will-change: transform; }
+
+/* ===== 14. SCROLL PROGRESS: barra de progreso de lectura ============== */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 100%;
+  transform: scaleX(var(--progress, 0)); transform-origin: 0 50%;
+  z-index: 9999;
+}
+
+/* ===== 15. HOVER-LIFT + MAGNETIC: tarjetas/botones premium ============
+   Sombra DURA Otter (sin blur), se intensifica al pasar el cursor. */
+.lift {
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.lift:hover { transform: translateY(-6px); }
+/* .magnetic lo mueve motion.js siguiendo el cursor (con límite) */
+.magnetic { transition: transform 0.25s var(--ease-out); }
+
+/* ===== 16. TILT / PERSPECTIVE: tarjeta 3D sutil al cursor =============
+   motion.js setea --rx/--ry. */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.15s var(--ease-out);
+}
+
+/* ===== Entradas del HERO al cargar (sin scroll) ======================= */
+.hero-in { opacity: 0; transform: translateY(24px); animation: heroIn var(--dur) var(--ease-out) forwards; }
+.hero-in[style*="--d"] { animation-delay: var(--d); }
+@keyframes heroIn { to { opacity: 1; transform: translateY(0); } }
+
+/* ============================================================================
+   ACCESIBILIDAD — respetar a quien pide menos movimiento.
+   Todo se muestra en su estado final, sin animar.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  [data-anim], [data-anim].is-visible,
+  .mask-reveal > [data-anim="mask"],
+  .hero-in {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .marquee__track { animation: none !important; }
+}
