@@ -131,7 +131,7 @@
           </p>
           <ul class="checks">
             <li><strong>Ubuntu Server 24.04 LTS</strong> con los servicios en contenedores <strong>Docker</strong>, versiones fijadas y reinicio automático.</li>
-            <li><strong>Acceso de administración privado</strong> con Tailscale (VPN cifrada, sin abrir puertos) y SSH con llave.</li>
+            <li><strong>Acceso de administración Zero Trust</strong>: el panel solo es accesible por HTTPS dentro de mi red privada Tailscale (dispositivos aprobados uno a uno), con 2FA, y SSH con llave; sin abrir puertos.</li>
             <li><strong>Exposición mínima</strong>: solo los webhooks entrantes (WhatsApp, vía Meta) pasan por un túnel filtrado; el panel no es accesible desde internet y cada webhook verifica la firma de Meta (HMAC). Migración a Cloudflare Tunnel planificada.</li>
             <li><strong>Runbook del sistema</strong>: cada servicio y cada cambio quedan documentados.</li>
             <li><strong>IA local</strong> con Ollama (Qwen, Gemma, Llama), como servicio del sistema, como alternativa al modelo en la nube.</li>
