@@ -132,7 +132,7 @@
           <ul class="checks">
             <li><strong>Ubuntu Server 24.04 LTS</strong> con los servicios en contenedores <strong>Docker</strong>, versiones fijadas y reinicio automático.</li>
             <li><strong>Acceso de administración privado</strong> con Tailscale (VPN cifrada, sin abrir puertos) y SSH con llave.</li>
-            <li><strong>Exposición controlada</strong>: solo los webhooks públicos (Meta, Google) pasan por un túnel ngrok.</li>
+            <li><strong>Exposición mínima</strong>: solo los webhooks entrantes (WhatsApp, vía Meta) pasan por un túnel filtrado; el panel no es accesible desde internet y cada webhook verifica la firma de Meta (HMAC). Migración a Cloudflare Tunnel planificada.</li>
             <li><strong>Runbook del sistema</strong>: cada servicio y cada cambio quedan documentados.</li>
             <li><strong>IA local</strong> con Ollama (Qwen, Gemma, Llama), como servicio del sistema, como alternativa al modelo en la nube.</li>
           </ul>
@@ -143,11 +143,16 @@
         <div class="feature-side">
         <figure class="diagram" aria-label="Diagrama de la arquitectura del servidor">
           <figcaption>Arquitectura (simplificada)</figcaption>
-          <div class="dg-row">
-            <div class="dg-node dg-ext">Instagram<br><small>API oficial de Meta</small></div>
-            <div class="dg-node dg-ext">Google<br><small>Sheets · Calendar · Gmail</small></div>
+          <div class="dg-row dg-split">
+            <div>
+              <div class="dg-node dg-ext">Instagram · YouTube · Google<br><small>APIs oficiales</small></div>
+              <div class="dg-arrow">▲ salida directa</div>
+            </div>
+            <div>
+              <div class="dg-node dg-ext">WhatsApp<br><small>webhooks de Meta</small></div>
+              <div class="dg-arrow">▼ entra por túnel</div>
+            </div>
           </div>
-          <div class="dg-arrow">▼ webhooks por túnel ngrok</div>
           <div class="dg-box">
             <span class="dg-label">Servidor Ubuntu 24.04</span>
             <div class="dg-row">
