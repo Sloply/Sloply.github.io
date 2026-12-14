@@ -128,6 +128,14 @@
 
   /* ---------- Filtro de certificaciones ---------- */
   var chips = document.querySelectorAll(".chip");
+  var certGrid = document.querySelector(".certs");
+  var certCount = document.querySelector(".certs-count");
+  function updateCertCount() {
+    if (!certCount) return;
+    var n = document.querySelectorAll(".cert:not([hidden])").length;
+    certCount.textContent = n + (n === 1 ? " certificado" : " certificados");
+  }
+  updateCertCount();
   chips.forEach(function (chip) {
     chip.addEventListener("click", function () {
       var f = chip.getAttribute("data-filter");
@@ -135,6 +143,8 @@
       document.querySelectorAll(".cert").forEach(function (card) {
         card.hidden = !(f === "todas" || card.getAttribute("data-cat") === f);
       });
+      if (certGrid) certGrid.scrollLeft = 0;
+      updateCertCount();
     });
   });
 

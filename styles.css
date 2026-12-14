@@ -221,6 +221,15 @@ p { margin: 0 0 1em; }
 .cert-body h4 { font-size: 15px; margin-bottom: 4px; }
 .cert-body p { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
 .cert-body a { font-size: 13px; font-weight: 500; }
+.certs-hint { display: none; }
+@media (max-width: 760px) {
+  /* En móvil los certificados van en carrusel horizontal */
+  .certs { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin-inline: -20px; padding: 0 20px 12px; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .certs::-webkit-scrollbar { display: none; }
+  .cert { flex: 0 0 78%; scroll-snap-align: start; }
+  .certs-hint { display: block; color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+}
 
 /* ---------- Contenido ---------- */
 .content-card { display: grid; grid-template-columns: 160px 1fr; gap: 28px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px; }
